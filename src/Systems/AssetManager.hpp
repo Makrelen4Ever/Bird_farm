@@ -3,16 +3,23 @@
 class AssetManager
 {
     public:
-        void load_texture(std::string key, std::string path, SDL_ScaleMode scale_mode)
+        //Loads texture into the private map, in order to fetch it later with get_texture
+        bool load_texture(std::string key, std::string path, SDL_ScaleMode scale_mode)
         {
             SDL_Texture* texture = IMG_LoadTexture(renderer, path.c_str());
             if(texture != nullptr)
             {
                 SDL_SetTextureScaleMode(texture, scale_mode);
                 m_textures[key] = texture;
+
+                return true;
             }
+
+            std::cerr << "Couldn't load texture at path: " << path << std::endl;
+            return false;
         }
 
+        //Chekcs if the private map contains the texture, ortherwise returns a NULL texture
         SDL_Texture* get_texture(std::string key)
         {
             if(m_textures.find(key) != m_textures.end() && m_textures[key] != nullptr)
@@ -23,7 +30,10 @@ class AssetManager
             {
                 if(m_textures.find("NULL") == m_textures.end() || m_textures["NULL"] == nullptr)
                 {
-                    load_texture("NULL", "Assets/NULL.png", SDL_SCALEMODE_NEAREST);
+                    if(!load_texture("NULL", "Assets/Textures/NULL.png", SDL_SCALEMODE_NEAREST))
+                    {
+                        return nullptr;
+                    }
                 }
                 
                 return m_textures["NULL"];
@@ -48,13 +58,16 @@ class AssetManager
             m_textures.clear();
         }
 
-        void load_audio(std::string key, std::string path)
+        bool load_audio(std::string key, std::string path)
         {
             MIX_Audio* audio = MIX_LoadAudio(mixer, path.c_str(), false);
             if(audio != nullptr)
             {
                 m_audios[key] = audio;
+                return true;
             }
+
+            return false;
         }
 
         MIX_Audio* get_audio(std::string key)
@@ -64,6 +77,7 @@ class AssetManager
                 return m_audios[key];
             }
 
+            std::cerr << "Couldn't fetch requested sound: " << key << std::endl;
             return nullptr;
         }
 

@@ -10,6 +10,7 @@
 
 #include "Systems/EngineConstants.h"
 
+#include "Systems/Util.hpp"
 #include "Game.hpp"
 
 Uint64 last_tick;
