@@ -5,3 +5,6 @@
 Makefile
 
 *.dll
+
+releases/
+*.zip
