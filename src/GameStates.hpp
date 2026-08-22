@@ -1,61 +1,62 @@
-namespace Game {
-    void render_start()
-    {
+class Game {
+    private:
+        static void begin_game()
         {
-            ImGui::Begin("Settings");
+            scene_manager.begin_game_state(game_running);
 
-            if(ImGui::Button("Begin game"))
+            crop_manager.init();
+            birds.clear();
+            bird_spawn_timer = 0;
+            bird_spawn_rate = 2;
+        }
+
+    public:
+        static void render_start()
+        {
+            SDL_FRect area = text_manager.get_text_area("Begin game", v2_zero, 1000);
+            text_button(screen_center - v2 {area.w / 2, area.h / 2}, "Start game", Game::begin_game);
+        }
+
+        static void render_game()
+        {
+            crop_manager.render();
+            player.render();
+
+            for(Bird& bird : birds)
             {
-                scene_manager.begin_game_state(game_running);
+                bird.render();
+            }
+        }
+
+        static void update_game()
+        {
+            crop_manager.update();
+            player.update();
+
+            for(Bird& bird : birds)
+            {
+                bird.update();
             }
 
-            ImGui::SliderFloat("Game volume", &global_volume, 0, 1);
-            ImGui::SliderFloat("SFX volume - WIP", &sfx_volume, 0, 1);
-            ImGui::SliderFloat("Music volume", &music_volume, 0, 1);
+            bird_spawn_timer += fixed_delta_time;
+            if(bird_spawn_timer >= bird_spawn_rate)
+            {
+                bird_spawn_timer = 0;
+                bird_spawn_rate *= 0.98f;
 
-            MIX_SetMixerGain(mixer, global_volume);
-            MIX_SetTrackGain(*background_music, 0);
+                Bird bird;
+                bird.init();
 
-            ImGui::End();
+                birds.push_back(bird);
+            }
         }
-    }
 
-    static void render_game()
-    {
-        crop_manager.render();
-        player.render();
-
-        for(Bird& bird : birds)
+        static void render_end()
         {
-            bird.render();
+            SDL_FRect area = text_manager.get_text_area("Game over", v2_zero, 1000);
+            text_manager.render_text("Game over", screen_center - v2 {area.w / 2, area.h / 2}, 1000, FontColor::Dark);
+            
+            area = text_manager.get_text_area("Restart", v2_zero, 1000);
+            text_button(screen_center - v2 {area.w / 2, area.h / 2 - 8}, "Restart", Game::begin_game);
         }
-    }
-
-    static void update_game()
-    {
-        crop_manager.update();
-        player.update();
-
-        for(Bird& bird : birds)
-        {
-            bird.update();
-        }
-
-        bird_spawn_timer += fixed_delta_time;
-        if(bird_spawn_timer >= bird_spawn_rate)
-        {
-            bird_spawn_timer = 0;
-            bird_spawn_rate *= 0.98f;
-
-            Bird bird;
-            bird.init();
-
-            birds.push_back(bird);
-        }
-    }
-
-    static void render_end()
-    {
-        SDL_RenderTexture(renderer, asset_manager.get_texture("Lost"), nullptr, nullptr);
-    }
 };

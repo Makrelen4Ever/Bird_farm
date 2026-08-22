@@ -1,3 +1,8 @@
+enum FontColor {
+    Light,
+    Dark
+};
+
 class TextManager
 {
     public:
@@ -10,9 +15,9 @@ class TextManager
             int x = -10;
             int y = 0;
 
-            for(size_t i = 0; i < alphabet.length(); i++)
+            for(size_t i = 0; i < m_alphabet.length(); i++)
             {
-                if(alphabet[i] == '\\')
+                if(m_alphabet[i] == '\\')
                 {
                     continue;
                 }
@@ -24,7 +29,7 @@ class TextManager
                     y += 7;
                 }
 
-                UVs[alphabet[i]] = SDL_FRect {
+                m_UVs[m_alphabet[i]] = SDL_FRect {
                     (float)x,
                     (float)y,
 
@@ -40,7 +45,7 @@ class TextManager
         }
 
 
-        void render_text(std::string input_text, v2 pos, int overflow_x)
+        void render_text(std::string input_text, v2 pos, int overflow_x, FontColor font_color)
         {
             int x_pos = 0;
             int y_pos = 0;
@@ -71,14 +76,20 @@ class TextManager
                 }
 
                 SDL_FRect dst = SDL_FRect {
-                    pos.x + x_pos,
-                    pos.y + y_pos,
+                    floorf(pos.x + x_pos),
+                    floorf(pos.y + y_pos),
 
-                    (float)spacing,
+                    5,
                     7
                 };
 
-                SDL_RenderTexture(renderer, font_texture, &UVs[ch], &dst);
+                SDL_FRect UV = m_UVs[ch];
+                if(font_color == FontColor::Light)
+                {
+                    UV.y += 28;
+                }
+
+                SDL_RenderTexture(renderer, font_texture, &UV, &dst);
 
                 x_pos += spacing + 1;
                 if(x_pos >= overflow_x)
@@ -89,8 +100,62 @@ class TextManager
             }
         }
 
+        SDL_FRect get_text_area(std::string input_text, v2 pos, int overflow_x)
+        {
+            int x_pos = 0;
+            int y_pos = 0;
+
+            int furthest_x, furthest_y;
+
+            int spacing = 5;
+            for(auto &ch : input_text)
+            {
+                spacing = 5;
+
+                if(ch == '=' || ch == 'J' || ch == 'L' || ch == 'S' || ch == 'c' || ch == 's' || ch == '{' || ch == '}')
+                {
+                    spacing = 4;
+                }
+
+                if(ch == '\"' || ch == '/' || ch == 'j' || ch == 'f' || ch == '[' || ch == ']' || ch == 't' || ch == '(' || ch == ')' || ch == '1')
+                {
+                    spacing = 3;
+                }
+
+                if(ch == '!' || ch == ',' || ch == '.' || ch == 'I' || ch == 'i' || ch == ':' || ch == ';' || ch == 'l')
+                {
+                    spacing = 2;
+                }
+
+                if(ch == '\'' || ch == '|' || ch == ',')
+                {
+                    spacing = 1;
+                }
+
+                x_pos += spacing + 1;
+                if(x_pos >= overflow_x)
+                {
+                    x_pos = 0;
+                    y_pos += 7;
+                }else
+                {
+                    furthest_x = x_pos;
+                    furthest_y = y_pos + 7;
+                }
+            }
+
+            return SDL_FRect
+            {
+                pos.x,
+                pos.y,
+
+                (float) furthest_x,
+                (float) furthest_y
+            };
+        }
+
     private:
         SDL_Texture* font_texture;
-        std::map<char, SDL_FRect> UVs;
-        std::string alphabet = "!\"#¤%&\'() |,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz{}";
+        std::map<char, SDL_FRect> m_UVs;
+        std::string m_alphabet = "!\"#¤%&\'() |,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz{}";
 };

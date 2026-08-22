@@ -32,6 +32,7 @@ class AssetManager
                 {
                     if(!load_texture("NULL", "Assets/Textures/NULL.png", SDL_SCALEMODE_NEAREST))
                     {
+                        std::cerr << "Couldn't load NULL texture" << std::endl;
                         return nullptr;
                     }
                 }

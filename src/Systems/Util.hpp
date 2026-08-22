@@ -1,116 +1,26 @@
-struct ImageButton
+void image_button(SDL_FRect* DST, SDL_FRect* UV, std::string texture, void (*func)())
 {
-    ImageButton()
+    SDL_RenderTexture(renderer, asset_manager.get_texture(texture), UV, DST);
+ 
+    if(AABB(v2 {DST->x, DST->y}, v2 {DST->w, DST->h}, input.mouse_position, v2 {1, 1}) && input.left_mouse_down)
     {
-        UV = new SDL_FRect();
-        
-        if(AABB(v2 {transform.x, transform.y}, v2 {transform.w, transform.h}, input.mouse_position, v2 {1, 1}))
-        {
-            if(!has_been_pressed)
-            {
-                for(auto& func : on_clicked)
-                {
-                    func();
-                }
-            }
-
-            for(auto& func : on_hold)
-            {
-                func();
-            }
-            has_been_pressed = true;
-        }else
-        {
-            if(has_been_pressed)
-            {
-                for(auto& func : on_release)
-                {
-                    func();
-                }
-            }
-
-            has_been_pressed = false;
-        }
-
-        SDL_RenderTexture(renderer, asset_manager.get_texture(texture), UV, &transform);
-    }
-
-    ~ImageButton()
-    {
-        free(UV);
-    }
-
-    SDL_FRect transform;
-    SDL_FRect* UV;
-    std::string texture;
-
-    std::vector<void (*)()> on_clicked;
-    std::vector<void (*)()> on_hold;
-    std::vector<void (*)()> on_release;
-    bool has_been_pressed;
-
-    void Update(){
-        
-    }
-
-    void Render()
-    {
-        SDL_RenderTexture(renderer, asset_manager.get_texture(texture), UV, &transform);
+        func();
     }
 };
 
-struct TextButton
+void text_button(v2 pos, std::string text, void(*func)())
 {
-    TextButton()
+    SDL_FRect area = text_manager.get_text_area(text, pos, INT16_MAX);
+    if(AABB(v2 {area.x, area.y}, v2 {area.w, area.h}, input.mouse_position, v2 {1, 1}))
     {
-        
-    }
-
-    ~TextButton()
-    {
-
-    }
-
-    SDL_FRect transform;
-    std::string text;
-
-    std::vector<void (*)()> on_clicked;
-    std::vector<void (*)()> on_hold;
-    std::vector<void (*)()> on_release;
-    bool has_been_pressed;
-
-    void Update(){
-        if(AABB(v2 {transform.x, transform.y}, v2 {transform.w, transform.h}, input.mouse_position, v2 {1, 1}))
+        if(input.left_mouse_down)
         {
-            if(!has_been_pressed)
-            {
-                for(auto& func : on_clicked)
-                {
-                    func();
-                }
-            }
-
-            for(auto& func : on_hold)
-            {
-                func();
-            }
-            has_been_pressed = true;
-        }else
-        {
-            if(has_been_pressed)
-            {
-                for(auto& func : on_release)
-                {
-                    func();
-                }
-            }
-
-            has_been_pressed = false;
+            func();
         }
+
+        text_manager.render_text(text, pos, INT16_MAX, FontColor::Light);
+        return;
     }
 
-    void Render()
-    {
-        //Todo
-    }
-};
+    text_manager.render_text(text, pos, INT16_MAX, FontColor::Dark);
+}

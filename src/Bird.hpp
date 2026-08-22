@@ -107,7 +107,3 @@ struct Bird
         SDL_RenderTextureRotated(renderer, asset_manager.get_texture("Bird"), &UV, &DST, 0, nullptr, flip_mpde);
     }
 };
-
-std::vector<Bird> birds;
-float bird_spawn_rate = 2.0f;
-float bird_spawn_timer = 0;

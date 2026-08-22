@@ -36,6 +36,11 @@ class SceneManager
             {
                 m_has_changed_state = true;
                 current_game_state = m_target_state;
+                
+                if(m_starts.find(current_game_state) != m_starts.end() && m_starts[current_game_state] != nullptr)
+                {
+                    m_starts[current_game_state]();
+                }
             }
         }
 
@@ -57,6 +62,11 @@ class SceneManager
             m_renders[key] = func;
         }
 
+        void add_start(GameState key, void (*func)())
+        {
+            m_starts[key] = func;
+        }
+
     private:
         //Dithering
         SDL_FRect src = SDL_FRect { 0, 0, 4, 4 };
@@ -65,6 +75,7 @@ class SceneManager
         bool m_has_changed_state = true;
 
         //Scene management
+        std::map<GameState, void (*)()> m_starts;
         std::map<GameState, void (*)()> m_updates;
         std::map<GameState, void (*)()> m_renders;
 };

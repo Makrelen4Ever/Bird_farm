@@ -38,6 +38,7 @@ class CropManager
                     y += 12;
                 }
 
+                crops[i].health = 0;
                 crops[i].infected = false;
                 crops[i].pos = {
                     (float) x + (RENDER_WIDTH - CROPS_WIDTH * 12) / 2,
@@ -75,18 +76,19 @@ class CropManager
                 SDL_RenderTexture(renderer, asset_manager.get_texture("Crops"), &UV, &DST);
 
                 SDL_FRect progress_bar_outline = SDL_FRect {
-                    12,
-                    RENDER_HEIGHT - 7,
-                    RENDER_WIDTH - 25,
-                    4
+                    crops[0].pos.x,
+                    crops[CROPS_WIDTH * CROPS_HEIGHT - 1].pos.y + 12,
+
+                    CROPS_WIDTH * 12,
+                    3
                 };
 
                 SDL_FRect progrss_bar = SDL_FRect {
-                    13,
-                    RENDER_HEIGHT - 6,
+                    crops[0].pos.x,
+                    crops[CROPS_WIDTH * CROPS_HEIGHT - 1].pos.y + 12,
 
-                    (SDL_clamp((float) m_infected_crops / (float)(CROPS_WIDTH * CROPS_HEIGHT * 0.8f), 0, 1)) * (RENDER_WIDTH - 27),
-                    2
+                    (SDL_clamp((float) m_infected_crops / (float)(CROPS_WIDTH * CROPS_HEIGHT * 0.8f), 0, 1)) * (CROPS_WIDTH * 12),
+                    3
                 };
 
                 SDL_SetRenderDrawColor(renderer, 17, 17, 17, 255);

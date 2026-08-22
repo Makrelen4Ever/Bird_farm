@@ -8,9 +8,9 @@
 int window_width;
 int window_height;
 
-#define RENDER_SCALE 8
-#define RENDER_WIDTH 120
-#define RENDER_HEIGHT 160
+#define RENDER_SCALE 4
+#define RENDER_WIDTH 180
+#define RENDER_HEIGHT 240
 
 SDL_Renderer* renderer = NULL;
 SDL_Window* window = NULL;
@@ -52,3 +52,6 @@ SoundManager sound_manager;
 
 #include "SceneManager.hpp"
 SceneManager scene_manager;
+
+#include "TextManager.hpp"
+TextManager text_manager;

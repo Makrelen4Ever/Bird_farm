@@ -4,6 +4,7 @@
 CropManager crop_manager;
 
 #include "Bird.hpp"
+std::vector<Bird> birds;
 
 #include "Player.hpp"
 Player player;
@@ -32,6 +33,8 @@ void start()
     scene_manager.add_render(GameState::game_ending, Game::render_end);
 
     scene_manager.add_update(GameState::game_running, Game::update_game);
+    
+    text_manager.Init();
 
     crop_manager.init();
 }
@@ -48,5 +51,5 @@ void update()
 
 void exit()
 {
-    
+    text_manager.Exit();   
 }
